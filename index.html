@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SST Mock Test - ETEA Style (Hard Version)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 900px;
+            width: 90%;
+            margin: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        .login-form {
+            display: block;
+        }
+        .quiz-container {
+            display: none;
+        }
+        .results-container {
+            display: none;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.3s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+        }
+        .timer {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        .progress {
+            width: 100%;
+            height: 10px;
+            background: #ddd;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+        .question-container {
+            margin: 30px 0;
+        }
+        .question {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .options {
+            list-style: none;
+        }
+        .option {
+            margin: 10px 0;
+        }
+        .option label {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: normal;
+        }
+        .option input[type="radio"] {
+            margin-right: 15px;
+            margin-top: 2px;
+            width: auto;
+            flex-shrink: 0;
+        }
+        .option label:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        .option input[type="radio"]:checked + .option-text {
+            color: #667eea;
+            font-weight: bold;
+        }
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        .result-card {
+            text-align: center;
+            padding: 40px;
+        }
+        .score {
+            font-size: 3em;
+            color: #27ae60;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .result-details {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .download-btn {
+            background: #27ae60;
+            margin-top: 20px;
+        }
+        .section-header {
+            background: #e8f0fe;
+            padding: 10px 15px;
+            margin: 20px 0 10px 0;
+            border-left: 4px solid #667eea;
+            font-weight: bold;
+            color: #333;
+            border-radius: 5px;
+        }
+        .results-breakdown {
+            margin-top: 30px;
+            text-align: left;
+        }
+        .results-breakdown h3 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .question-result {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8f9ff;
+        }
+        .question-result.correct {
+            border-left: 4px solid #27ae60;
+        }
+        .question-result.incorrect {
+            border-left: 4px solid #e74c3c;
+        }
+        .question-result.unanswered {
+            border-left: 4px solid #f39c12;
+        }
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .answer-options {
+            margin: 10px 0;
+        }
+        .user-answer {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .user-answer.correct {
+            background: rgba(39, 174, 96, 0.1);
+            color: #27ae60;
+        }
+        .user-answer.incorrect {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        .user-answer.unanswered {
+            background: rgba(243, 156, 18, 0.1);
+            color: #f39c12;
+        }
+        .correct-answer {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            background: rgba(39, 174, 96, 0.1);
+            color: #27ae60;
+        }
+        .negative-marking {
+            font-size: 0.9em;
+            color: #e74c3c;
+            font-style: italic;
+            margin-top: 5px;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .quiz-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Form -->
+        <div class="login-form" id="loginForm">
+            <div class="header">
+                <h1>SST Mock Test</h1>
+                <p>ETEA Style (Hard Version) | 100 Questions | 90 Minutes | Negative Marking: −0.25 per wrong answer</p>
+            </div>
+            <div class="form-group">
+                <label for="userName">Enter Your Name:</label>
+                <input type="text" id="userName" placeholder="e.g., Junaid Mahsud" required>
+            </div>
+            <div class="form-group">
+                <label for="userEmail">Email (Optional):</label>
+                <input type="email" id="userEmail" placeholder="your.email@example.com">
+            </div>
+            <button class="btn" onclick="startTest()">Start Test</button>
+        </div>
+        <!-- Quiz Container -->
+        <div class="quiz-container" id="quizContainer">
+            <div class="quiz-header">
+                <div>
+                    <h2>SST Mock Test - ETEA Style (Hard Version)</h2>
+                    <p>Question <span id="currentQuestion">1</span> of <span id="totalQuestions">100</span></p>
+                    <p class="negative-marking">Negative Marking: −0.25 per wrong answer</p>
+                </div>
+                <div class="timer" id="timer">90:00</div>
+            </div>
+            
+            <div class="progress">
+                <div class="progress-bar" id="progressBar" style="width: 1%"></div>
+            </div>
+            <div id="sectionHeader" class="section-header"></div>
+            <div class="question-container">
+                <div class="question" id="questionText">
+                    Loading question...
+                </div>
+                <ul class="options" id="optionsList">
+                    <!-- Options will be dynamically loaded -->
+                </ul>
+            </div>
+            <div class="navigation">
+                <button class="btn" onclick="previousQuestion()" id="prevBtn" style="display:none;">Previous</button>
+                <button class="btn" onclick="nextQuestion()" id="nextBtn">Next Question</button>
+                <button class="btn" onclick="submitTest()" id="submitBtn" style="display:none;">Submit Test</button>
+            </div>
+        </div>
+        <!-- Results -->
+        <div class="results-container" id="resultsContainer">
+            <div class="result-card">
+                <h1>Test Completed!</h1>
+                <div class="score" id="finalScore">0%</div>
+                <div class="result-details">
+                    <p><strong>Candidate:</strong> <span id="candidateName"></span></p>
+                    <p><strong>Test:</strong> SST Mock Test - ETEA Style (Hard Version)</p>
+                    <p><strong>Date:</strong> <span id="testDate"></span></p>
+                    <p><strong>Total Questions:</strong> <span id="totalQs">100</span></p>
+                    <p><strong>Correct Answers:</strong> <span id="correctAnswers"></span></p>
+                    <p><strong>Wrong Answers:</strong> <span id="wrongAnswers"></span></p>
+                    <p><strong>Unanswered:</strong> <span id="unanswered"></span></p>
+                    <p><strong>Raw Score:</strong> <span id="rawScore"></span></p>
+                    <p><strong>Negative Marking:</strong> <span id="negativeMarking"></span></p>
+                    <p><strong>Final Score:</strong> <span id="finalScoreText"></span></p>
+                    <p><strong>Percentage:</strong> <span id="percentage"></span>%</p>
+                    <p><strong>Time Taken:</strong> <span id="timeTaken"></span></p>
+                </div>
+                
+                <div class="results-breakdown">
+                    <h3>Detailed Results Breakdown</h3>
+                    <div id="questionsBreakdown"></div>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <button class="btn download-btn" onclick="downloadResults()">Download Result Card</button>
+                    <button class="btn" onclick="restartTest()" style="margin-left: 10px;">Take Test Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Global variables
+        let currentUser = '';
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let timeLeft = 5400; // 90 minutes in seconds
+        let timerInterval;
+        let testStartTime;
+        
+        // 100 SST Mock Test Questions (Hard Version) - Aligned with Bloom's Taxonomy
+        const questions = [
+            // Section A: Physics (Q1–35)
+            { question: "Unit of inductance is:", options: ["Tesla", "Henry", "Farad", "Weber"], correct: 1, section: "Physics" },
+            { question: "Which law explains buoyant force?", options: ["Pascal's law", "Archimedes' principle", "Boyle's law", "Hooke's law"], correct: 1, section: "Physics" },
+            { question: "Dimension of power is:", options: ["ML²T⁻³", "MLT⁻²", "ML²T⁻²", "MT⁻³"], correct: 0, section: "Physics" },
+            { question: "Which particle has no mass at rest?", options: ["Neutron", "Photon", "Proton", "Alpha"], correct: 1, section: "Physics" },
+            { question: "SI unit of luminous intensity is:", options: ["Candela", "Lux", "Lumen", "Joule"], correct: 0, section: "Physics" },
+            { question: "Why is sky blue?", options: ["Reflection", "Diffraction", "Scattering", "Refraction"], correct: 2, section: "Physics" },
+            { question: "Current flows due to:", options: ["Electric pressure difference", "Resistance", "Temperature", "Magnetic field"], correct: 0, section: "Physics" },
+            { question: "In SHM, velocity is maximum when displacement is:", options: ["Zero", "Maximum", "Minimum", "None"], correct: 0, section: "Physics" },
+            { question: "Which device converts AC to DC?", options: ["Transformer", "Rectifier", "Inductor", "Capacitor"], correct: 1, section: "Physics" },
+            { question: "Why do we wear seatbelts in moving cars?", options: ["For comfort", "Due to inertia", "For speed", "To increase acceleration"], correct: 1, section: "Physics" },
+            { question: "Which wave is longitudinal?", options: ["Light", "Radio", "Sound", "X-rays"], correct: 2, section: "Physics" },
+            { question: "Capacitance increases when dielectric constant is:", options: ["Zero", "One", "Greater than one", "Negative"], correct: 2, section: "Physics" },
+            { question: "Why planets move around the sun?", options: ["Electric force", "Gravitational attraction", "Nuclear force", "Magnetic field"], correct: 1, section: "Physics" },
+            { question: "Which type of mirror is used in vehicle headlights?", options: ["Plane", "Concave", "Convex", "None"], correct: 1, section: "Physics" },
+            { question: "Why does ice float on water?", options: ["Lower density", "Higher weight", "More pressure", "Surface tension"], correct: 0, section: "Physics" },
+            { question: "Calculate force if mass=10 kg, acceleration=3 m/s².", options: ["13 N", "20 N", "30 N", "300 N"], correct: 2, section: "Physics" },
+            { question: "A sound wave of frequency 500 Hz, velocity 340 m/s. Its wavelength=?", options: ["0.68 m", "0.34 m", "1.5 m", "2 m"], correct: 0, section: "Physics" },
+            { question: "If V=220 V and I=5 A, power=?", options: ["110 W", "440 W", "1100 W", "2200 W"], correct: 2, section: "Physics" },
+            { question: "A body of weight 100 N has mass=? (g=9.8)", options: ["100 kg", "10.2 kg", "9.8 kg", "980 kg"], correct: 1, section: "Physics" },
+            { question: "Resistance of 20 m copper wire is 4Ω. Resistance of 40 m of same wire=?", options: ["2Ω", "4Ω", "8Ω", "16Ω"], correct: 2, section: "Physics" },
+            { question: "A lens of power +2D has focal length:", options: ["0.5 m", "1 m", "2 m", "4 m"], correct: 0, section: "Physics" },
+            { question: "Half-life of isotope is 2 hrs. After 6 hrs, fraction left=?", options: ["1/2", "1/4", "1/8", "1/16"], correct: 2, section: "Physics" },
+            { question: "Work done in moving 5 C charge through 12 V?", options: ["5 J", "12 J", "60 J", "100 J"], correct: 2, section: "Physics" },
+            { question: "A transformer has primary=1000 turns, secondary=500 turns, Vp=220 V. Vs=?", options: ["440 V", "220 V", "110 V", "55 V"], correct: 2, section: "Physics" },
+            { question: "Projectile at 30° and 60° with same velocity has:", options: ["Same range", "Different range", "Different max height", "Zero range"], correct: 0, section: "Physics" },
+            { question: "If angle of contact < 90°, liquid is:", options: ["Adhesive", "Cohesive", "Neither", "Equal"], correct: 0, section: "Physics" },
+            { question: "If two bulbs in parallel, one fails:", options: ["Both off", "One on", "Circuit breaks", "Both glow dim"], correct: 1, section: "Physics" },
+            { question: "Which improves efficiency of heat engine?", options: ["Increase sink temperature", "Decrease source temperature", "Increase source temperature", "Both b & c"], correct: 2, section: "Physics" },
+            { question: "A body floats if:", options: ["Weight > Buoyant force", "Weight = Buoyant force", "Weight < Buoyant force", "None"], correct: 1, section: "Physics" },
+            { question: "Why sky appears red at sunset?", options: ["Refraction", "Scattering of longer wavelengths", "Dispersion", "Reflection"], correct: 1, section: "Physics" },
+            { question: "When capacitor fully charged in DC, current is:", options: ["Zero", "Constant", "Infinite", "Decreasing"], correct: 0, section: "Physics" },
+            { question: "For resonance, frequency of applied force must be:", options: ["Higher", "Lower", "Equal to natural", "Zero"], correct: 2, section: "Physics" },
+            { question: "Which factor does not affect resistance of conductor?", options: ["Length", "Area", "Material", "Gravity"], correct: 3, section: "Physics" },
+            { question: "Which conservation law is violated if neutrinos did not exist?", options: ["Momentum", "Charge", "Energy", "Angular momentum"], correct: 2, section: "Physics" },
+            { question: "Why are step-up transformers used in transmission lines?", options: ["Increase current", "Reduce power loss", "Reduce voltage", "Increase resistance"], correct: 1, section: "Physics" },
+            // Section A: Mathematics (Q36–70)
+            { question: "Derivative of ln(x) is:", options: ["1/x", "ln(x)", "eˣ", "x"], correct: 0, section: "Mathematics" },
+            { question: "The nth term of AP:", options: ["a+nd", "a+(n−1)d", "an+d", "nd"], correct: 1, section: "Mathematics" },
+            { question: "Value of sin²θ+cos²θ=?", options: ["1", "0", "2", "None"], correct: 0, section: "Mathematics" },
+            { question: "Determinant of [[2,0],[0,2]]= ?", options: ["2", "4", "0", "8"], correct: 1, section: "Mathematics" },
+            { question: "If log₁₀(1000)=x, x=?", options: ["2", "3", "10", "100"], correct: 1, section: "Mathematics" },
+            { question: "Which is irrational?", options: ["√4", "√9", "√2", "√16"], correct: 2, section: "Mathematics" },
+            { question: "Equation of parabola with vertex at origin, axis y-axis:", options: ["x²=4ay", "y²=4ax", "x²+y²=r²", "y=mx+c"], correct: 0, section: "Mathematics" },
+            { question: "Derivative of sinx cosx is:", options: ["cos²x−sin²x", "sin²x", "cos²x", "−sin²x"], correct: 0, section: "Mathematics" },
+            { question: "∫cosx dx=?", options: ["cosx", "sinx", "−cosx", "−sinx"], correct: 1, section: "Mathematics" },
+            { question: "Mean of 1,2,3,4,5,6=?", options: ["2.5", "3.5", "4", "5"], correct: 1, section: "Mathematics" },
+            { question: "Equation y=0 is equation of:", options: ["y-axis", "x-axis", "line parallel to y-axis", "circle"], correct: 1, section: "Mathematics" },
+            { question: "If P(E)=0.6, P(E′)=?", options: ["0.4", "0.6", "0.5", "0.2"], correct: 0, section: "Mathematics" },
+            { question: "tan(45°+θ)=?", options: ["(1+tanθ)/(1−tanθ)", "tanθ+1", "1/tanθ", "(tanθ−1)/(1+tanθ)"], correct: 0, section: "Mathematics" },
+            { question: "If A is 3×2, B is 2×3, AB is:", options: ["2×2", "3×3", "3×2", "2×3"], correct: 1, section: "Mathematics" },
+            { question: "Slope of line perpendicular to slope m is:", options: ["m", "1/m", "−m", "−1/m"], correct: 3, section: "Mathematics" },
+            { question: "Solve: 2x+5=15.", options: ["5", "7.5", "10", "20"], correct: 0, section: "Mathematics" },
+            { question: "If sinθ=3/5, cosθ=?", options: ["4/5", "5/3", "½", "√3/2"], correct: 0, section: "Mathematics" },
+            { question: "Median of 10,20,30,40,50,60=?", options: ["20", "30", "35", "40"], correct: 2, section: "Mathematics" },
+            { question: "If ³√x=3, then x=?", options: ["9", "27", "81", "243"], correct: 1, section: "Mathematics" },
+            { question: "Expand (x−2)².", options: ["x²+4", "x²−4x+4", "x²−2x+2", "x²+2"], correct: 1, section: "Mathematics" },
+            { question: "If A=πr², dA/dr=?", options: ["2πr", "πr", "r²", "2r"], correct: 0, section: "Mathematics" },
+            { question: "∫x dx=?", options: ["x", "x²/2", "ln(x)", "2x"], correct: 1, section: "Mathematics" },
+            { question: "Find probability of getting even number on dice.", options: ["½", "1/3", "2/3", "5/6"], correct: 0, section: "Mathematics" },
+            { question: "Solve quadratic x²+3x+2=0.", options: ["−1,−2", "1,2", "−2,2", "0,2"], correct: 0, section: "Mathematics" },
+            { question: "Mean proportional between 4 and 9=?", options: ["6", "√36", "√18", "8"], correct: 0, section: "Mathematics" },
+            { question: "If eigenvalues of matrix [[1,0],[0,2]]= ?", options: ["1,2", "2,2", "0,1", "0,2"], correct: 0, section: "Mathematics" },
+            { question: "lim (x→∞)(1+1/x)ˣ=?", options: ["e", "1", "0", "∞"], correct: 0, section: "Mathematics" },
+            { question: "Which is equation of ellipse?", options: ["x²+y²=25", "x²/9+y²/4=1", "y²=4ax", "x²=4ay"], correct: 1, section: "Mathematics" },
+            { question: "If variance=0, then all observations are:", options: ["Equal", "Different", "Zero", "Infinite"], correct: 0, section: "Mathematics" },
+            { question: "tanθ=1, θ=?", options: ["30°", "45°", "60°", "90°"], correct: 1, section: "Mathematics" },
+            { question: "Area under velocity-time graph gives:", options: ["Velocity", "Acceleration", "Distance", "Power"], correct: 2, section: "Mathematics" },
+            { question: "If A=[ [1,2],[3,4] ], det(A)=?", options: ["10", "−2", "2", "5"], correct: 1, section: "Mathematics" },
+            { question: "Which distribution is symmetric?", options: ["Normal", "Skewed left", "Skewed right", "None"], correct: 0, section: "Mathematics" },
+            { question: "If slope=2, passes (0,3), equation=?", options: ["y=2x+3", "y=x+3", "y=3x+2", "y=2x−3"], correct: 0, section: "Mathematics" },
+            { question: "Which test determines significance between means?", options: ["t-test", "chi-square", "ANOVA", "Regression"], correct: 0, section: "Mathematics" },
+            // Section B: English (Q71–Q80)
+            { question: "Synonym of “Mitigate”:", options: ["Intensify", "Alleviate", "Increase", "Strengthen"], correct: 1, section: "English" },
+            { question: "Antonym of “Transparent”:", options: ["Clear", "Opaque", "Pure", "Translucent"], correct: 1, section: "English" },
+            { question: "Correct passive: “She is writing a letter.”", options: ["A letter was written", "A letter is written", "A letter is being written", "A letter has been written"], correct: 2, section: "English" },
+            { question: "Correct spelling:", options: ["Acommodate", "Accomodate", "Accommodate", "Acomodate"], correct: 2, section: "English" },
+            { question: "Indirect: He said, “I was ill.”", options: ["He said he is ill.", "He said he had been ill.", "He said he was ill.", "He told that he is ill."], correct: 1, section: "English" },
+            { question: "One word for: “One who loves mankind”:", options: ["Philanthropist", "Misogynist", "Optimist", "Cynic"], correct: 0, section: "English" },
+            { question: "Synonym of “Candid”:", options: ["Honest", "False", "Hidden", "Silent"], correct: 0, section: "English" },
+            { question: "Correct article: He is ___ honest man.", options: ["a", "an", "the", "none"], correct: 1, section: "English" },
+            { question: "Comparative: This road is ___ of all.", options: ["wide", "wider", "widest", "most wide"], correct: 2, section: "English" },
+            { question: "Idiom: “Kick the bucket” means:", options: ["Start farming", "To die", "To enjoy", "To waste time"], correct: 1, section: "English" },
+            // Section C: Analytical Reasoning (Q81–Q90)
+            { question: "If 3x=18, x=?", options: ["3", "5", "6", "9"], correct: 2, section: "Analytical Reasoning" },
+            { question: "Series: 2,4,8,16,?", options: ["24", "30", "32", "64"], correct: 2, section: "Analytical Reasoning" },
+            { question: "If sum of 2 numbers=20, difference=4, numbers=?", options: ["8,12", "10,10", "6,14", "4,16"], correct: 0, section: "Analytical Reasoning" },
+            { question: "If CAT=24, then BAT=?", options: ["22", "23", "25", "26"], correct: 0, section: "Analytical Reasoning" },
+            { question: "Odd one: Dog, Cat, Cow, Rose.", options: ["Dog", "Cat", "Cow", "Rose"], correct: 3, section: "Analytical Reasoning" },
+            { question: "Islamabad: Pakistan, Dhaka:?", options: ["India", "Nepal", "Bangladesh", "Bhutan"], correct: 2, section: "Analytical Reasoning" },
+            { question: "7,14,21,28,?", options: ["30", "32", "35", "40"], correct: 2, section: "Analytical Reasoning" },
+            { question: "Father: Son :: Teacher:?", options: ["Student", "Book", "School", "Class"], correct: 0, section: "Analytical Reasoning" },
+            { question: "If A=1,B=2, … Z=26, then SUM=?", options: ["52", "54", "55", "56"], correct: 1, section: "Analytical Reasoning" },
+            { question: "Which completes: 3,6,12,24,?", options: ["36", "48", "60", "72"], correct: 1, section: "Analytical Reasoning" },
+            // Section D: GK / Pak Studies / Islamiat (Q91–Q95)
+            { question: "Constitution of 1973 enforced on:", options: ["1972", "1973", "1974", "1975"], correct: 1, section: "GK / Pak Studies / Islamiat" },
+            { question: "Capital of KPK is:", options: ["Peshawar", "Mardan", "Abbottabad", "Kohat"], correct: 0, section: "GK / Pak Studies / Islamiat" },
+            { question: "First revelation came in cave:", options: ["Hira", "Thawr", "Arafat", "Mina"], correct: 0, section: "GK / Pak Studies / Islamiat" },
+            { question: "Quaid-e-Azam died in:", options: ["1947", "1948", "1949", "1950"], correct: 1, section: "GK / Pak Studies / Islamiat" },
+            { question: "Surah with Bismillah twice:", options: ["Fatiha", "Yaseen", "Naml", "Rahman"], correct: 2, section: "GK / Pak Studies / Islamiat" },
+            // Section E: Pedagogy (Q96–Q100)
+            { question: "Which domain is in Bloom's taxonomy?", options: ["Physical", "Affective", "Social", "Biological"], correct: 1, section: "Pedagogy" },
+            { question: "Formative assessment is mainly for:", options: ["End results", "Improvement", "Selection", "Promotion"], correct: 1, section: "Pedagogy" },
+            { question: "Which method best encourages critical thinking?", options: ["Lecture", "Discussion", "Dictation", "Reading"], correct: 1, section: "Pedagogy" },
+            { question: "Curriculum is best defined as:", options: ["Textbooks", "Planned learning experiences", "Exams", "Lesson notes"], correct: 1, section: "Pedagogy" },
+            { question: "Teacher-centered method is:", options: ["Lecture", "Project", "Inquiry", "Role-play"], correct: 0, section: "Pedagogy" }
+        ];
+        
+        function startTest() {
+            const userName = document.getElementById('userName').value.trim();
+            if (!userName) {
+                alert('Please enter your name to continue.');
+                return;
+            }
+            
+            currentUser = userName;
+            testStartTime = new Date();
+            currentQuestionIndex = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('quizContainer').style.display = 'block';
+            
+            startTimer();
+            loadQuestion();
+        }
+        
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitTest();
+                }
+            }, 1000);
+        }
+        
+        function updateTimerDisplay() {
+            const hours = Math.floor(timeLeft / 3600);
+            const minutes = Math.floor((timeLeft % 3600) / 60);
+            const seconds = timeLeft % 60;
+            
+            const display = hours > 0 
+                ? `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+                : `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            document.getElementById('timer').textContent = display;
+            
+            // Change color when time is running low
+            if (timeLeft <= 300) { // Last 5 minutes
+                document.getElementById('timer').style.color = '#e74c3c';
+            }
+        }
+        
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            
+            // Update section header
+            document.getElementById('sectionHeader').textContent = `Section: ${question.section}`;
+            
+            // Update question counter
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('totalQuestions').textContent = questions.length;
+            
+            // Update progress bar
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            // Load question text
+            document.getElementById('questionText').innerHTML = `${currentQuestionIndex + 1}. ${question.question}`;
+            
+            // Load options
+            const optionsList = document.getElementById('optionsList');
+            optionsList.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const li = document.createElement('li');
+                li.className = 'option';
+                
+                const label = document.createElement('label');
+                
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'answer';
+                radio.value = index;
+                radio.checked = userAnswers[currentQuestionIndex] === index;
+                
+                radio.addEventListener('change', () => {
+                    userAnswers[currentQuestionIndex] = parseInt(radio.value);
+                });
+                
+                const optionText = document.createElement('span');
+                optionText.className = 'option-text';
+                optionText.textContent = option;
+                
+                label.appendChild(radio);
+                label.appendChild(optionText);
+                li.appendChild(label);
+                optionsList.appendChild(li);
+            });
+            
+            // Update navigation buttons
+            updateNavigationButtons();
+        }
+        
+        function updateNavigationButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            // Show/hide previous button
+            prevBtn.style.display = currentQuestionIndex > 0 ? 'inline-block' : 'none';
+            
+            // Show/hide next and submit buttons
+            if (currentQuestionIndex < questions.length - 1) {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+            } else {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+            }
+        }
+        
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+        
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            }
+        }
+        
+        function submitTest() {
+            if (confirm('Are you sure you want to submit the test?')) {
+                clearInterval(timerInterval);
+                calculateResults();
+            }
+        }
+        
+        function calculateResults() {
+            let correctCount = 0;
+            let wrongCount = 0;
+            let unansweredCount = 0;
+            
+            userAnswers.forEach((answer, index) => {
+                if (answer === null) {
+                    unansweredCount++;
+                } else if (answer === questions[index].correct) {
+                    correctCount++;
+                } else {
+                    wrongCount++;
+                }
+            });
+            
+            const totalQuestions = questions.length;
+            const rawScore = correctCount; // 1 point for each correct answer
+            const negativeMarking = wrongCount * 0.25; // 0.25 points deducted for each wrong answer
+            const finalScore = rawScore - negativeMarking;
+            const percentage = Math.round((finalScore / totalQuestions) * 100);
+            
+            const testEndTime = new Date();
+            const timeTaken = Math.floor((testEndTime - testStartTime) / 1000);
+            const timeTakenFormatted = formatTime(timeTaken);
+            
+            displayResults({
+                correctCount,
+                wrongCount,
+                unansweredCount,
+                totalQuestions,
+                rawScore,
+                negativeMarking,
+                finalScore,
+                percentage,
+                timeTaken: timeTakenFormatted
+            });
+            
+            // Generate detailed results
+            generateDetailedResults();
+        }
+        
+        function formatTime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const remainingSeconds = seconds % 60;
+            
+            if (hours > 0) {
+                return `${hours}h ${minutes}m ${remainingSeconds}s`;
+            } else {
+                return `${minutes}m ${remainingSeconds}s`;
+            }
+        }
+        
+        function displayResults(results) {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultsContainer').style.display = 'block';
+            
+            // Update result display
+            document.getElementById('finalScore').textContent = results.percentage + '%';
+            document.getElementById('candidateName').textContent = currentUser;
+            document.getElementById('testDate').textContent = new Date().toLocaleDateString();
+            document.getElementById('totalQs').textContent = results.totalQuestions;
+            document.getElementById('correctAnswers').textContent = results.correctCount;
+            document.getElementById('wrongAnswers').textContent = results.wrongCount;
+            document.getElementById('unanswered').textContent = results.unansweredCount;
+            document.getElementById('rawScore').textContent = results.rawScore;
+            document.getElementById('negativeMarking').textContent = results.negativeMarking.toFixed(2);
+            document.getElementById('finalScoreText').textContent = results.finalScore.toFixed(2);
+            document.getElementById('percentage').textContent = results.percentage;
+            document.getElementById('timeTaken').textContent = results.timeTaken;
+            
+            // Change score color based on performance
+            const scoreElement = document.getElementById('finalScore');
+            if (results.percentage >= 80) {
+                scoreElement.style.color = '#27ae60'; // Green
+            } else if (results.percentage >= 60) {
+                scoreElement.style.color = '#f39c12'; // Orange
+            } else {
+                scoreElement.style.color = '#e74c3c'; // Red
+            }
+        }
+        
+        function generateDetailedResults() {
+            const questionsBreakdown = document.getElementById('questionsBreakdown');
+            questionsBreakdown.innerHTML = '';
+            
+            // Group questions by section
+            const sections = {};
+            questions.forEach((q, index) => {
+                if (!sections[q.section]) {
+                    sections[q.section] = [];
+                }
+                sections[q.section].push({
+                    index,
+                    question: q.question,
+                    options: q.options,
+                    correct: q.correct,
+                    userAnswer: userAnswers[index]
+                });
+            });
+            
+            // Create section headers and questions
+            Object.keys(sections).forEach(sectionName => {
+                // Create section header
+                const sectionHeader = document.createElement('div');
+                sectionHeader.className = 'section-header';
+                sectionHeader.textContent = `Section: ${sectionName}`;
+                questionsBreakdown.appendChild(sectionHeader);
+                
+                // Add questions for this section
+                sections[sectionName].forEach(q => {
+                    const questionResult = document.createElement('div');
+                    
+                    // Determine if answer was correct, incorrect, or unanswered
+                    let status, statusClass;
+                    if (q.userAnswer === null) {
+                        status = "Unanswered";
+                        statusClass = "unanswered";
+                    } else if (q.userAnswer === q.correct) {
+                        status = "Correct";
+                        statusClass = "correct";
+                    } else {
+                        status = "Incorrect";
+                        statusClass = "incorrect";
+                    }
+                    
+                    questionResult.className = `question-result ${statusClass}`;
+                    
+                    // Add question text
+                    const questionText = document.createElement('div');
+                    questionText.className = 'question-text';
+                    questionText.textContent = `Q${q.index + 1}: ${q.question}`;
+                    questionResult.appendChild(questionText);
+                    
+                    // Add user answer if they answered
+                    if (q.userAnswer !== null) {
+                        const userAnswerDiv = document.createElement('div');
+                        userAnswerDiv.className = `user-answer ${statusClass}`;
+                        userAnswerDiv.innerHTML = `<strong>Your Answer:</strong> ${q.options[q.userAnswer]}`;
+                        questionResult.appendChild(userAnswerDiv);
+                    } else {
+                        const userAnswerDiv = document.createElement('div');
+                        userAnswerDiv.className = `user-answer ${statusClass}`;
+                        userAnswerDiv.innerHTML = `<strong>Your Answer:</strong> Not answered`;
+                        questionResult.appendChild(userAnswerDiv);
+                    }
+                    
+                    // Add correct answer
+                    const correctAnswerDiv = document.createElement('div');
+                    correctAnswerDiv.className = 'correct-answer';
+                    correctAnswerDiv.innerHTML = `<strong>Correct Answer:</strong> ${q.options[q.correct]}`;
+                    questionResult.appendChild(correctAnswerDiv);
+                    
+                    questionsBreakdown.appendChild(questionResult);
+                });
+            });
+        }
+        
+        function downloadResults() {
+            const results = {
+                candidate: currentUser,
+                test: 'SST Mock Test - ETEA Style (Hard Version)',
+                date: new Date().toLocaleDateString(),
+                totalQuestions: questions.length,
+                correctAnswers: document.getElementById('correctAnswers').textContent,
+                wrongAnswers: document.getElementById('wrongAnswers').textContent,
+                unanswered: document.getElementById('unanswered').textContent,
+                rawScore: document.getElementById('rawScore').textContent,
+                negativeMarking: document.getElementById('negativeMarking').textContent,
+                finalScore: document.getElementById('finalScoreText').textContent,
+                percentage: document.getElementById('percentage').textContent,
+                timeTaken: document.getElementById('timeTaken').textContent
+            };
+            
+            // Create downloadable content
+            let content = `
+SST MOCK TEST RESULT CARD
+========================
+Candidate: ${results.candidate}
+Test: ${results.test}
+Date: ${results.date}
+Total Questions: ${results.totalQuestions}
+Correct Answers: ${results.correctAnswers}
+Wrong Answers: ${results.wrongAnswers}
+Unanswered: ${results.unanswered}
+Raw Score: ${results.rawScore}
+Negative Marking: ${results.negativeMarking}
+Final Score: ${results.finalScore}
+Percentage: ${results.percentage}%
+Time Taken: ${results.timeTaken}
+Result Status: ${parseFloat(results.percentage) >= 60 ? 'PASS' : 'FAIL'}
+Grade: ${getGrade(parseFloat(results.percentage))}
+========================
+            `.trim();
+            
+            // Add detailed results to the download
+            content += "\n\nDETAILED RESULTS:\n========================\n";
+            
+            // Group questions by section
+            const sections = {};
+            questions.forEach((q, index) => {
+                if (!sections[q.section]) {
+                    sections[q.section] = [];
+                }
+                sections[q.section].push({
+                    index,
+                    question: q.question,
+                    options: q.options,
+                    correct: q.correct,
+                    userAnswer: userAnswers[index]
+                });
+            });
+            
+            // Add section headers and questions
+            Object.keys(sections).forEach(sectionName => {
+                content += `\nSECTION: ${sectionName}\n`;
+                content += "------------------------\n";
+                
+                sections[sectionName].forEach(q => {
+                    content += `\nQ${q.index + 1}: ${q.question}\n`;
+                    
+                    // Determine if answer was correct, incorrect, or unanswered
+                    let status;
+                    if (q.userAnswer === null) {
+                        status = "Unanswered";
+                    } else if (q.userAnswer === q.correct) {
+                        status = "Correct";
+                    } else {
+                        status = "Incorrect";
+                    }
+                    
+                    content += `Status: ${status}\n`;
+                    
+                    if (q.userAnswer !== null) {
+                        content += `Your Answer: ${q.options[q.userAnswer]}\n`;
+                    } else {
+                        content += `Your Answer: Not answered\n`;
+                    }
+                    
+                    content += `Correct Answer: ${q.options[q.correct]}\n`;
+                    content += "------------------------\n";
+                });
+            });
+            
+            content += "\nGenerated by SST Mock Test System";
+            
+            // Create and download file
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `SST_Result_${results.candidate.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+        
+        function getGrade(percentage) {
+            if (percentage >= 90) return 'A+';
+            if (percentage >= 80) return 'A';
+            if (percentage >= 70) return 'B';
+            if (percentage >= 60) return 'C';
+            if (percentage >= 50) return 'D';
+            return 'F';
+        }
+        
+        function restartTest() {
+            if (confirm('Are you sure you want to restart the test? All progress will be lost.')) {
+                // Reset all variables
+                currentUser = '';
+                currentQuestionIndex = 0;
+                userAnswers = [];
+                timeLeft = 5400;
+                clearInterval(timerInterval);
+                
+                // Reset form
+                document.getElementById('userName').value = '';
+                document.getElementById('userEmail').value = '';
+                
+                // Show login form
+                document.getElementById('resultsContainer').style.display = 'none';
+                document.getElementById('loginForm').style.display = 'block';
+                
+                // Reset timer display
+                document.getElementById('timer').textContent = '90:00';
+                document.getElementById('timer').style.color = '#e74c3c';
+            }
+        }
+        
+        // Prevent right-click and text selection during test
+        document.addEventListener('contextmenu', function(e) {
+            if (document.getElementById('quizContainer').style.display !== 'none') {
+                e.preventDefault();
+            }
+        });
+        
+        // Prevent copy-paste shortcuts during test
+        document.addEventListener('keydown', function(e) {
+            if (document.getElementById('quizContainer').style.display !== 'none') {
+                if (e.ctrlKey && (e.key === 'c' || e.key === 'v' || e.key === 'a' || e.key === 'x')) {
+                    e.preventDefault();
+                }
+                if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
+                    e.preventDefault();
+                }
+            }
+        });
+        
+        // Warn before page unload during test
+        window.addEventListener('beforeunload', function(e) {
+            if (document.getElementById('quizContainer').style.display !== 'none') {
+                e.preventDefault();
+                e.returnValue = '';
+                return 'Are you sure you want to leave? Your test progress will be lost.';
+            }
+        });
+    </script>
+</body>
+</html>
